@@ -1,0 +1,511 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Guia Passo a Passo — Visual Studio (IDE)</title>
+  <meta name="description" content="Guia passo a passo para instalar, criar projeto e depurar no Visual Studio. Inclui imagens, código e checklist interativo." />
+  <style>
+    /* Reset simples */
+    :root{
+      --accent:#512bd4;
+      --muted:#6b7280;
+      --bg:#f5f7fb;
+      --card:#ffffff;
+      --success:#16a34a;
+    }
+    *{box-sizing:border-box}
+    html,body{height:100%}
+    body{
+      margin:0;
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial;
+      background:var(--bg);
+      color:#111827;
+      -webkit-font-smoothing:antialiased;
+      -moz-osx-font-smoothing:grayscale;
+      line-height:1.5;
+    }
+
+    /* Layout */
+    .wrap{max-width:1200px;margin:24px auto;padding:16px;display:grid;grid-template-columns:280px 1fr;gap:20px}
+    header.site{
+      grid-column:1/-1;
+      display:flex;align-items:center;justify-content:space-between;gap:16px;
+      margin-bottom:4px;
+    }
+    .brand {display:flex;align-items:center;gap:12px}
+    .logo {
+      width:56px;height:56px;border-radius:10px;background:linear-gradient(135deg,var(--accent),#7c5cff);
+      display:flex;align-items:center;justify-content:center;color:white;font-weight:700;font-size:20px;
+      box-shadow:0 6px 18px rgba(81,43,212,0.18);
+    }
+    h1{font-size:20px;margin:0}
+    header .meta{color:var(--muted);font-size:14px}
+
+    /* Sidebar */
+    aside.toc{
+      position:sticky;top:20px;
+    }
+    .toc .search{
+      margin-bottom:12px;
+    }
+    .toc input{
+      width:100%;padding:10px;border-radius:8px;border:1px solid #e6e9ef;
+      outline:none;font-size:14px;background:white;
+    }
+    nav.toc-list{
+      margin:6px 0;padding:10px;border-radius:10px;background:linear-gradient(180deg,rgba(255,255,255,0.6),rgba(255,255,255,0.35));
+      border:1px solid rgba(0,0,0,0.04);
+    }
+    nav.toc-list button{
+      width:100%;display:flex;align-items:center;gap:8px;padding:8px 10px;border-radius:8px;border:0;background:transparent;
+      text-align:left;color:#111827;font-weight:600;font-size:14px;cursor:pointer;
+    }
+    nav.toc-list button.active{background:rgba(81,43,212,0.06);color:var(--accent)}
+
+    /* Content */
+    main.content{min-height:60vh;overflow:auto;padding:0 6px}
+    section.step{
+      background:var(--card);border-radius:12px;padding:18px;margin-bottom:18px;box-shadow:0 6px 18px rgba(15,23,42,0.04);
+      border:1px solid rgba(0,0,0,0.03);
+    }
+    .step h2{display:flex;align-items:center;gap:10px;margin:0 0 10px 0}
+    .step .meta{color:var(--muted);font-size:13px;margin-bottom:12px}
+    .step .illustration{max-width:100%;border-radius:8px;margin:12px 0;display:block}
+    .step .code{
+      background:#0f1724;color:#e6eef8;padding:12px;border-radius:8px;overflow:auto;font-family:ui-monospace, SFMono-Regular, Menlo, Monaco, "Roboto Mono", monospace;font-size:13px;
+      position:relative;margin:12px 0 6px 0;
+    }
+    .code pre{margin:0;white-space:pre-wrap}
+    .copy-btn{
+      position:absolute;top:8px;right:8px;background:rgba(255,255,255,0.06);color:#fff;border:0;padding:6px 8px;border-radius:8px;cursor:pointer;font-size:12px;
+      backdrop-filter: blur(4px);
+    }
+    .details{background:#f8fafc;border-radius:8px;padding:10px;margin-top:10px;border:1px solid #eef2ff;color:var(--muted)}
+    .actions{display:flex;gap:8px;margin-top:14px;align-items:center}
+    .btn{background:var(--accent);color:white;border:0;padding:8px 12px;border-radius:8px;cursor:pointer;font-weight:600}
+    .btn.ghost{background:transparent;color:var(--accent);border:1px solid rgba(81,43,212,0.12)}
+    .btn.small{padding:6px 8px;font-size:13px}
+    .progress{height:10px;background:#eef2ff;border-radius:999px;overflow:hidden;margin-top:10px;border:1px solid rgba(0,0,0,0.03)}
+    .progress > i{display:block;height:100%;background:linear-gradient(90deg,var(--accent),#7c5cff);width:0%}
+
+    /* Checklist */
+    .checklist{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+    .check-item{display:flex;align-items:center;gap:8px;padding:8px 10px;border-radius:8px;border:1px solid #eef2ff;background:white}
+    .check-item.done{border-color:var(--success);background:linear-gradient(90deg,rgba(22,163,74,0.06),rgba(22,163,74,0.02))}
+
+    /* Footer */
+    footer{
+      grid-column:1/-1;margin-top:8px;padding:14px;text-align:center;color:var(--muted);font-size:13px;
+    }
+
+    /* Responsive */
+    @media (max-width:980px){
+      .wrap{grid-template-columns:1fr; padding:12px}
+      aside.toc{position:relative;order:2}
+      main.content{order:1}
+      .logo{display:none}
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <!-- HEADER -->
+    <header class="site" aria-label="Topo do site">
+      <div class="brand">
+        <div class="logo" aria-hidden="true">VS</div>
+        <div>
+          <h1>Guia Passo a Passo — Visual Studio</h1>
+          <div class="meta">Instalação → Primeiro Projeto → Depuração — com imagens e checklist</div>
+        </div>
+      </div>
+
+      <div style="display:flex;gap:10px;align-items:center">
+        <button class="btn small" id="printBtn" title="Imprimir página">Imprimir</button>
+        <div style="text-align:right;color:var(--muted);font-size:13px">Progresso: <strong id="progressText">0 / 6</strong></div>
+      </div>
+    </header>
+
+    <!-- SIDEBAR / TOC -->
+    <aside class="toc" aria-label="Navegação">
+      <div class="search">
+        <input id="tocSearch" placeholder="Pesquisar tópico..." aria-label="Pesquisar tópico" />
+      </div>
+
+      <nav class="toc-list" role="navigation" aria-label="Tabela de conteúdo">
+        <button data-target="step-install" class="toc-link active">1. Instalar o Visual Studio</button>
+        <button data-target="step-workloads" class="toc-link">2. Escolher Workloads</button>
+        <button data-target="step-firstproject" class="toc-link">3. Criar Console C#</button>
+        <button data-target="step-run" class="toc-link">4. Executar & Depurar (F5)</button>
+        <button data-target="step-git" class="toc-link">5. Git integrado</button>
+        <button data-target="step-troubleshoot" class="toc-link">6. Erros comuns</button>
+      </nav>
+
+      <div style="margin-top:12px;padding:12px;border-radius:10px;background:white;border:1px solid rgba(0,0,0,0.04)">
+        <div style="font-weight:700;margin-bottom:6px">Checklist</div>
+        <div class="checklist" id="checklist">
+          <!-- items populated by JS -->
+        </div>
+        <div class="progress" aria-hidden="true" title="Barra de progresso">
+          <i id="progressBar" style="width:0%"></i>
+        </div>
+      </div>
+    </aside>
+
+    <!-- MAIN CONTENT -->
+    <main class="content" id="mainContent">
+      <!-- STEP 1 -->
+      <section class="step" id="step-install" data-step="1" tabindex="-1" aria-labelledby="t-step-install">
+        <h2 id="t-step-install">1 — Baixar e instalar</h2>
+        <div class="meta">Passo a passo para obter o instalador e iniciar a instalação</div>
+        <p>1. Acesse o site oficial do Visual Studio (recomendado: <a href="https://visualstudio.microsoft.com/pt-br/" target="_blank" rel="noopener">visualstudio.microsoft.com</a>).</p>
+        <p>2. Baixe a edição <strong>Community</strong> (gratuita para uso individual/educacional).</p>
+
+        <img class="illustration" src="https://visualstudio.microsoft.com/wp-content/uploads/2021/10/VS2022Launch_Hero_1920x1080.png" alt="Visual Studio download screenshot">
+
+        <div class="details" aria-hidden="false">
+          <strong>Dica rápida:</strong> mantenha o instalador aberto — ele permite adicionar/remover <em>workloads</em> (cargas de trabalho) após a instalação.
+        </div>
+
+        <div class="actions">
+          <button class="btn" onclick="nextStep(1)">Marcar etapa como feita e Próximo</button>
+          <button class="btn ghost" onclick="toggleHint('hint-install')">Mostrar/Ocultar passos detalhados</button>
+        </div>
+
+        <div id="hint-install" class="details" style="display:none;margin-top:12px">
+          <ol>
+            <li>Execute o instalador baixado.</li>
+            <li>Escolha as cargas de trabalho (ver passo 2).</li>
+            <li>Clique em <em>Install</em> e aguarde — pode demorar dependendo do que foi selecionado.</li>
+            <li>Reinicie o computador se solicitado.</li>
+          </ol>
+        </div>
+      </section>
+
+      <!-- STEP 2 -->
+      <section class="step" id="step-workloads" data-step="2" tabindex="-1" aria-labelledby="t-step-workloads">
+        <h2 id="t-step-workloads">2 — Selecionar Workloads (cargas de trabalho)</h2>
+        <div class="meta">Escolha apenas o que for necessário para economizar espaço</div>
+
+        <p>Se seu foco é aprender C# e ASP.NET, selecione:</p>
+        <ul>
+          <li><strong>ASP.NET and web development</strong> — para sites e APIs.</li>
+          <li><strong>.NET desktop development</strong> — para aplicações WinForms/WPF.</li>
+          <li><strong>Desenvolvimento com C++</strong> se for usar APIs nativas ou jogos.</li>
+        </ul>
+
+        <img class="illustration" src="https://learn.microsoft.com/pt-br/visualstudio/get-started/media/vs-installer-workloads.png" alt="Workloads do instalador do Visual Studio">
+
+        <div class="details">
+          <strong>Por que selecionar com cuidado?</strong> Cada workload adiciona componentes grandes. Se quiser iniciar rápido, escolha apenas uma ou duas.
+        </div>
+
+        <div class="actions">
+          <button class="btn" onclick="nextStep(2)">Marcar como feita e Próximo</button>
+          <button class="btn ghost" onclick="toggleHint('hint-workloads')">Mostrar/Ocultar detalhes (SDKs/Componentes)</button>
+        </div>
+
+        <div id="hint-workloads" class="details" style="display:none">
+          <ul>
+            <li>Instale o SDK do .NET 6/7/8 conforme a versão do template que você pretende usar.</li>
+            <li>Para C++ ative MSVC + CMake se for usar bibliotecas nativas.</li>
+            <li>Workloads do Azure adicionam ferramentas de deploy e integração.</li>
+          </ul>
+        </div>
+      </section>
+
+      <!-- STEP 3 -->
+      <section class="step" id="step-firstproject" data-step="3" tabindex="-1" aria-labelledby="t-step-firstproject">
+        <h2 id="t-step-firstproject">3 — Criar seu primeiro projeto (Console C#)</h2>
+        <div class="meta">Vamos criar um aplicativo de console simples</div>
+
+        <ol>
+          <li>Abrir o Visual Studio → <strong>File &gt; New &gt; Project…</strong></li>
+          <li>Pesquisar por <em>Console App</em> → escolher template C# (.NET)</li>
+          <li>Nomear (por exemplo: <code>MeuPrimeiroApp</code>) → Create</li>
+        </ol>
+
+        <img class="illustration" src="https://learn.microsoft.com/pt-br/visualstudio/get-started/csharp/media/vs-getting-started-console.png" alt="Criar projeto console">
+
+        <div class="code" aria-label="Exemplo de código C#">
+          <button class="copy-btn" onclick="copyCode(this)" title="Copiar código">Copiar</button>
+          <pre><code>// Program.cs
+using System;
+
+class Program {
+  static void Main(string[] args) {
+    Console.WriteLine(\"Olá, Visual Studio!\");
+    Console.Write(\"Digite seu nome: \");
+    var nome = Console.ReadLine();
+    Console.WriteLine($\"Bem-vindo, {nome}!\");
+  }
+}</code></pre>
+        </div>
+
+        <div class="actions">
+          <button class="btn" onclick="nextStep(3)">Marcar como feita e Próximo</button>
+          <button class="btn ghost" onclick="scrollToTop()">Voltar ao topo</button>
+        </div>
+      </section>
+
+      <!-- STEP 4 -->
+      <section class="step" id="step-run" data-step="4" tabindex="-1" aria-labelledby="t-step-run">
+        <h2 id="t-step-run">4 — Executar e depurar</h2>
+        <div class="meta">Como iniciar o app, adicionar breakpoints e usar o Watch</div>
+
+        <p><strong>Atalhos:</strong> <kbd>F5</kbd> — Start com depuração. <kbd>Ctrl+F5</kbd> — Start sem depuração. <kbd>F9</kbd> — Toggle breakpoint.</p>
+
+        <img class="illustration" src="https://learn.microsoft.com/pt-br/visualstudio/debugger/media/debugger-breakpoints.png" alt="Breakpoints no Visual Studio">
+
+        <div class="details">
+          <strong>Passos para depurar:</strong>
+          <ol>
+            <li>Clique ao lado esquerdo do número da linha para adicionar um breakpoint.</li>
+            <li>Pressione <kbd>F5</kbd> para iniciar; o código vai pausar no breakpoint.</li>
+            <li>Use <kbd>F10</kbd> (Step Over) e <kbd>F11</kbd> (Step Into) para avançar na execução.</li>
+            <li>Abra as janelas <em>Locals</em>, <em>Watch</em> e <em>Call Stack</em> via Debug → Windows.</li>
+          </ol>
+        </div>
+
+        <div class="actions">
+          <button class="btn" onclick="nextStep(4)">Marcar como feita e Próximo</button>
+          <button class="btn ghost" onclick="toggleHint('hint-debug')">Mostrar/Ocultar dicas de depuração</button>
+        </div>
+
+        <div id="hint-debug" class="details" style="display:none">
+          <ul>
+            <li>Se o depurador não pausar, verifique se o código foi compilado (Build).</li>
+            <li>Para exceções não tratadas, no menu Exception Settings marque <em>Common Language Runtime Exceptions</em> para quebrar no lançamento.</li>
+          </ul>
+        </div>
+      </section>
+
+      <!-- STEP 5 -->
+      <section class="step" id="step-git" data-step="5" tabindex="-1" aria-labelledby="t-step-git">
+        <h2 id="t-step-git">5 — Usando Git integrado</h2>
+        <div class="meta">Clonar repositório, criar branch e enviar commit/push</div>
+
+        <p>O Visual Studio possui painel <strong>Git Changes</strong> integrado. Para clonar: <em>Git → Clone Repository</em>.</p>
+
+        <div class="code" aria-label="Exemplo git CLI">
+          <button class="copy-btn" onclick="copyCode(this)" title="Copiar comando">Copiar</button>
+          <pre><code># Exemplo usando Git CLI
+git clone https://github.com/usuario/repositorio.git
+cd repositorio
+git checkout -b feature/minha-feature
+# editar, depois:
+git add .
+git commit -m "feat: minha feature"
+git push -u origin feature/minha-feature</code></pre>
+        </div>
+
+        <div class="details">Você pode fazer commits direto no painel Git Changes e criar Pull Requests com a integração do GitHub.</div>
+
+        <div class="actions">
+          <button class="btn" onclick="nextStep(5)">Marcar como feita e Próximo</button>
+          <button class="btn ghost" onclick="toggleHint('hint-git')">Mostrar/Ocultar comandos úteis</button>
+        </div>
+
+        <div id="hint-git" class="details" style="display:none">
+          <ul>
+            <li>Se ocorrer conflito no push, faça pull antes e resolva conflitos no Solution Explorer.</li>
+            <li>Use .gitignore adequado para Visual Studio (VisualStudio, bin/, obj/).</li>
+          </ul>
+        </div>
+      </section>
+
+      <!-- STEP 6 -->
+      <section class="step" id="step-troubleshoot" data-step="6" tabindex="-1" aria-labelledby="t-step-troubleshoot">
+        <h2 id="t-step-troubleshoot">6 — Erros comuns & soluções rápidas</h2>
+        <div class="meta">Respostas para problemas frequentes</div>
+
+        <ul>
+          <li><strong>CS1002 (expected ;)</strong> — Verifique ponto e vírgula na linha anterior.</li>
+          <li><strong>Falha ao restaurar pacotes NuGet</strong> — Tools → NuGet Package Manager → Package Manager Console → <code>dotnet restore</code>.</li>
+          <li><strong>Erro de plataforma (x86/x64)</strong> — Ajuste em Project → Properties → Build → Platform target.</li>
+        </ul>
+
+        <div class="details">Se precisar, reinstale o SDK .NET correspondente à versão alvo do projeto.</div>
+
+        <div class="actions">
+          <button class="btn" onclick="nextStep(6)">Marcar como feita (Concluir)</button>
+          <button class="btn ghost" onclick="scrollToTop()">Voltar ao topo</button>
+        </div>
+      </section>
+
+      <footer style="margin-top:6px;padding:10px;color:var(--muted)">
+        <small>Feito para você praticar — as etapas são interativas e salvas no navegador.</small>
+      </footer>
+    </main>
+
+    <footer>© Guia Visual Studio — conteúdo educativo</footer>
+  </div>
+
+  <script>
+    // --- Dados iniciais de checklist (rótulos)
+    const steps = [
+      { id: 'step-install', label: 'Instalar o Visual Studio' },
+      { id: 'step-workloads', label: 'Selecionar Workloads' },
+      { id: 'step-firstproject', label: 'Criar Console C#' },
+      { id: 'step-run', label: 'Executar & Depurar' },
+      { id: 'step-git', label: 'Configurar Git' },
+      { id: 'step-troubleshoot', label: 'Resolver erros comuns' }
+    ];
+
+    // --- Estado salvo no localStorage
+    const STORAGE_KEY = 'vs-guide-progress-v1';
+    function loadProgress(){
+      try{
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if(!raw) return { done: [] };
+        return JSON.parse(raw);
+      }catch(e){ return { done: [] } }
+    }
+    function saveProgress(state){
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      renderChecklist();
+    }
+
+    // Inicializar checklist UI
+    function renderChecklist(){
+      const container = document.getElementById('checklist');
+      const state = loadProgress();
+      container.innerHTML = '';
+      let doneCount = 0;
+      steps.forEach((s, idx) => {
+        const div = document.createElement('div');
+        const done = state.done && state.done.includes(s.id);
+        if(done) doneCount++;
+        div.className = 'check-item' + (done ? ' done' : '');
+        div.innerHTML = `<input type="checkbox" ${done ? 'checked' : ''} aria-label="Completar ${s.label}" /> <div style="font-size:13px">${s.label}</div>`;
+        div.querySelector('input').addEventListener('change', () => {
+          toggleDone(s.id);
+        });
+        div.addEventListener('click', (e) => {
+          if(e.target.tagName !== 'INPUT') {
+            // abrir seção correspondente
+            document.getElementById(s.id).scrollIntoView({behavior:'smooth', block:'center'});
+          }
+        });
+        container.appendChild(div);
+      });
+
+      // Atualiza barra de progresso
+      const percent = Math.round((doneCount / steps.length) * 100);
+      document.getElementById('progressBar').style.width = percent + '%';
+      document.getElementById('progressText').textContent = doneCount + ' / ' + steps.length;
+    }
+
+    function toggleDone(stepId){
+      const state = loadProgress();
+      state.done = state.done || [];
+      const i = state.done.indexOf(stepId);
+      if(i >= 0) state.done.splice(i,1);
+      else state.done.push(stepId);
+      saveProgress(state);
+    }
+
+    // nextStep marks current step done and scrolls to next
+    function nextStep(currentIndex){
+      const idx = currentIndex - 1;
+      if(idx < 0 || idx >= steps.length) return;
+      const currentId = steps[idx].id;
+      // marcar como feito
+      const state = loadProgress();
+      state.done = state.done || [];
+      if(!state.done.includes(currentId)) state.done.push(currentId);
+      saveProgress(state);
+
+      // scroll next
+      const next = steps[idx+1];
+      if(next){
+        document.getElementById(next.id).scrollIntoView({behavior:'smooth', block:'center'});
+        setActiveTOC(next.id);
+      } else {
+        // fim do fluxo
+        alert('Parabéns — você concluiu as etapas principais!');
+      }
+    }
+
+    // Copy code helper
+    function copyCode(button){
+      // find nearest pre > code
+      const container = button.parentElement;
+      const codeEl = container.querySelector('pre code');
+      if(!codeEl) return;
+      const text = codeEl.innerText;
+      navigator.clipboard && navigator.clipboard.writeText(text).then(() => {
+        button.textContent = 'Copiado ✓';
+        setTimeout(()=> button.textContent = 'Copiar', 1400);
+      }).catch(()=> {
+        // fallback
+        const ta = document.createElement('textarea');
+        ta.value = text; document.body.appendChild(ta); ta.select();
+        try{ document.execCommand('copy'); button.textContent = 'Copiado ✓'; setTimeout(()=> button.textContent = 'Copiar',1400);}catch(e){alert('Não foi possível copiar');}
+        ta.remove();
+      });
+    }
+
+    // Toggle hint visibility
+    function toggleHint(id){
+      const el = document.getElementById(id);
+      if(!el) return;
+      el.style.display = (el.style.display === 'none' || el.style.display === '') ? 'block' : 'none';
+      el.scrollIntoView({behavior:'smooth', block:'center'});
+    }
+
+    // TOC interactions
+    document.querySelectorAll('.toc-link').forEach(btn=>{
+      btn.addEventListener('click', ()=>{
+        const target = btn.getAttribute('data-target');
+        document.getElementById(target).scrollIntoView({behavior:'smooth', block:'center'});
+        setActiveTOC(target);
+      });
+    });
+
+    function setActiveTOC(id){
+      document.querySelectorAll('.toc-link').forEach(b => b.classList.toggle('active', b.getAttribute('data-target') === id));
+    }
+
+    // Scroll spy: highlight TOC based on viewport
+    const observer = new IntersectionObserver((entries)=>{
+      entries.forEach(entry => {
+        if(entry.isIntersecting){
+          setActiveTOC(entry.target.id);
+        }
+      });
+    }, {root: document.getElementById('mainContent'), threshold:0.45});
+
+    document.querySelectorAll('section.step').forEach(s => observer.observe(s));
+
+    // Search in TOC
+    document.getElementById('tocSearch').addEventListener('input', (e)=>{
+      const q = e.target.value.trim().toLowerCase();
+      document.querySelectorAll('.toc-link').forEach(btn=>{
+        const text = btn.textContent.trim().toLowerCase();
+        btn.style.display = text.includes(q) ? '' : 'none';
+      });
+    });
+
+    // Print
+    document.getElementById('printBtn').addEventListener('click', ()=> window.print());
+
+    // Scroll to top helper
+    function scrollToTop(){ window.scrollTo({top:0,behavior:'smooth'}); }
+
+    // Expose some functions to global (used by inline onclick)
+    window.copyCode = copyCode;
+    window.nextStep = nextStep;
+    window.toggleHint = toggleHint;
+    window.scrollToTop = scrollToTop;
+
+    // Initialize on load
+    (function init(){
+      if(!localStorage.getItem(STORAGE_KEY)) saveProgress({done:[]});
+      renderChecklist();
+      // ensure first step active
+      setTimeout(()=> setActiveTOC('step-install'), 300);
+    })();
+  </script>
+</body>
+</html>
