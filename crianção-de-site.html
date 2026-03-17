@@ -1,511 +1,709 @@
 <!DOCTYPE html>
 <html lang="pt-BR">
 <head>
-  <meta charset="utf-8" />
-  <meta name="viewport" content="width=device-width,initial-scale=1" />
-  <title>Guia Passo a Passo — Visual Studio (IDE)</title>
-  <meta name="description" content="Guia passo a passo para instalar, criar projeto e depurar no Visual Studio. Inclui imagens, código e checklist interativo." />
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>VORTEX WEAR | Loja Premium de Roupas</title>
+  <meta name="description" content="Loja virtual de roupas premium com design profissional, carrinho funcional, filtros, busca e checkout simulado." />
   <style>
-    /* Reset simples */
-    :root{
-      --accent:#512bd4;
-      --muted:#6b7280;
-      --bg:#f5f7fb;
-      --card:#ffffff;
-      --success:#16a34a;
-    }
-    *{box-sizing:border-box}
-    html,body{height:100%}
-    body{
-      margin:0;
-      font-family: Inter, ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial;
-      background:var(--bg);
-      color:#111827;
-      -webkit-font-smoothing:antialiased;
-      -moz-osx-font-smoothing:grayscale;
-      line-height:1.5;
+    :root {
+      --bg: #07090f;
+      --panel: #101522;
+      --panel-2: #151d30;
+      --text: #f4f7ff;
+      --muted: #95a0b9;
+      --brand: #6ef2ff;
+      --brand-2: #8b6bff;
+      --success: #3ee18d;
+      --danger: #ff6a7a;
+      --shadow: 0 24px 50px rgba(0, 0, 0, 0.35);
     }
 
-    /* Layout */
-    .wrap{max-width:1200px;margin:24px auto;padding:16px;display:grid;grid-template-columns:280px 1fr;gap:20px}
-    header.site{
-      grid-column:1/-1;
-      display:flex;align-items:center;justify-content:space-between;gap:16px;
-      margin-bottom:4px;
+    * { box-sizing: border-box; }
+
+    html, body {
+      margin: 0;
+      font-family: Inter, "Segoe UI", Roboto, sans-serif;
+      background: radial-gradient(circle at 20% -10%, #1d2c4a 0%, var(--bg) 55%);
+      color: var(--text);
+      scroll-behavior: smooth;
     }
-    .brand {display:flex;align-items:center;gap:12px}
+
+    a { color: inherit; text-decoration: none; }
+
+    .container {
+      width: min(1180px, 92%);
+      margin: 0 auto;
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: linear-gradient(135deg, rgba(110,242,255,0.15), rgba(139,107,255,0.2));
+      border: 1px solid rgba(255,255,255,0.15);
+      border-radius: 999px;
+      padding: 8px 14px;
+      color: #d9f7ff;
+      font-size: .85rem;
+      font-weight: 700;
+      letter-spacing: .08em;
+      text-transform: uppercase;
+    }
+
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      backdrop-filter: blur(10px);
+      background: rgba(7, 9, 15, 0.75);
+      border-bottom: 1px solid rgba(255,255,255,0.08);
+    }
+
+    .topbar .container {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 15px 0;
+      gap: 16px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      font-weight: 800;
+      letter-spacing: .03em;
+    }
+
     .logo {
-      width:56px;height:56px;border-radius:10px;background:linear-gradient(135deg,var(--accent),#7c5cff);
-      display:flex;align-items:center;justify-content:center;color:white;font-weight:700;font-size:20px;
-      box-shadow:0 6px 18px rgba(81,43,212,0.18);
-    }
-    h1{font-size:20px;margin:0}
-    header .meta{color:var(--muted);font-size:14px}
-
-    /* Sidebar */
-    aside.toc{
-      position:sticky;top:20px;
-    }
-    .toc .search{
-      margin-bottom:12px;
-    }
-    .toc input{
-      width:100%;padding:10px;border-radius:8px;border:1px solid #e6e9ef;
-      outline:none;font-size:14px;background:white;
-    }
-    nav.toc-list{
-      margin:6px 0;padding:10px;border-radius:10px;background:linear-gradient(180deg,rgba(255,255,255,0.6),rgba(255,255,255,0.35));
-      border:1px solid rgba(0,0,0,0.04);
-    }
-    nav.toc-list button{
-      width:100%;display:flex;align-items:center;gap:8px;padding:8px 10px;border-radius:8px;border:0;background:transparent;
-      text-align:left;color:#111827;font-weight:600;font-size:14px;cursor:pointer;
-    }
-    nav.toc-list button.active{background:rgba(81,43,212,0.06);color:var(--accent)}
-
-    /* Content */
-    main.content{min-height:60vh;overflow:auto;padding:0 6px}
-    section.step{
-      background:var(--card);border-radius:12px;padding:18px;margin-bottom:18px;box-shadow:0 6px 18px rgba(15,23,42,0.04);
-      border:1px solid rgba(0,0,0,0.03);
-    }
-    .step h2{display:flex;align-items:center;gap:10px;margin:0 0 10px 0}
-    .step .meta{color:var(--muted);font-size:13px;margin-bottom:12px}
-    .step .illustration{max-width:100%;border-radius:8px;margin:12px 0;display:block}
-    .step .code{
-      background:#0f1724;color:#e6eef8;padding:12px;border-radius:8px;overflow:auto;font-family:ui-monospace, SFMono-Regular, Menlo, Monaco, "Roboto Mono", monospace;font-size:13px;
-      position:relative;margin:12px 0 6px 0;
-    }
-    .code pre{margin:0;white-space:pre-wrap}
-    .copy-btn{
-      position:absolute;top:8px;right:8px;background:rgba(255,255,255,0.06);color:#fff;border:0;padding:6px 8px;border-radius:8px;cursor:pointer;font-size:12px;
-      backdrop-filter: blur(4px);
-    }
-    .details{background:#f8fafc;border-radius:8px;padding:10px;margin-top:10px;border:1px solid #eef2ff;color:var(--muted)}
-    .actions{display:flex;gap:8px;margin-top:14px;align-items:center}
-    .btn{background:var(--accent);color:white;border:0;padding:8px 12px;border-radius:8px;cursor:pointer;font-weight:600}
-    .btn.ghost{background:transparent;color:var(--accent);border:1px solid rgba(81,43,212,0.12)}
-    .btn.small{padding:6px 8px;font-size:13px}
-    .progress{height:10px;background:#eef2ff;border-radius:999px;overflow:hidden;margin-top:10px;border:1px solid rgba(0,0,0,0.03)}
-    .progress > i{display:block;height:100%;background:linear-gradient(90deg,var(--accent),#7c5cff);width:0%}
-
-    /* Checklist */
-    .checklist{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
-    .check-item{display:flex;align-items:center;gap:8px;padding:8px 10px;border-radius:8px;border:1px solid #eef2ff;background:white}
-    .check-item.done{border-color:var(--success);background:linear-gradient(90deg,rgba(22,163,74,0.06),rgba(22,163,74,0.02))}
-
-    /* Footer */
-    footer{
-      grid-column:1/-1;margin-top:8px;padding:14px;text-align:center;color:var(--muted);font-size:13px;
+      width: 38px;
+      height: 38px;
+      border-radius: 10px;
+      display: grid;
+      place-items: center;
+      background: linear-gradient(135deg, var(--brand), var(--brand-2));
+      color: #08101f;
+      font-weight: 900;
+      box-shadow: 0 10px 25px rgba(110,242,255,0.35);
     }
 
-    /* Responsive */
-    @media (max-width:980px){
-      .wrap{grid-template-columns:1fr; padding:12px}
-      aside.toc{position:relative;order:2}
-      main.content{order:1}
-      .logo{display:none}
+    .top-nav {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      color: var(--muted);
+      font-weight: 600;
+    }
+
+    .hero {
+      padding: 78px 0 50px;
+      border-bottom: 1px solid rgba(255,255,255,0.08);
+    }
+
+    .hero-grid {
+      display: grid;
+      grid-template-columns: 1.1fr .9fr;
+      gap: 28px;
+      align-items: center;
+    }
+
+    h1 {
+      font-size: clamp(2rem, 5vw, 3.7rem);
+      margin: 16px 0;
+      line-height: 1.05;
+    }
+
+    .hero p {
+      color: var(--muted);
+      max-width: 60ch;
+      font-size: 1.04rem;
+    }
+
+    .hero-actions {
+      margin-top: 24px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+
+    .btn {
+      border: 0;
+      cursor: pointer;
+      border-radius: 12px;
+      padding: 12px 16px;
+      font-weight: 700;
+      color: #eaf3ff;
+      transition: .2s transform, .2s opacity;
+    }
+
+    .btn:hover { transform: translateY(-1px); }
+
+    .btn-primary {
+      background: linear-gradient(135deg, var(--brand), var(--brand-2));
+      color: #061322;
+    }
+
+    .btn-secondary {
+      background: transparent;
+      border: 1px solid rgba(255,255,255,0.2);
+    }
+
+    .showcase {
+      border-radius: 22px;
+      overflow: hidden;
+      box-shadow: var(--shadow);
+      border: 1px solid rgba(255,255,255,0.14);
+      min-height: 350px;
+      position: relative;
+      background: #030406;
+    }
+
+    .showcase img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      opacity: .78;
+    }
+
+    .showcase .overlay {
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(180deg, rgba(0,0,0,.15), rgba(0,0,0,.75));
+      display: flex;
+      flex-direction: column;
+      justify-content: end;
+      padding: 22px;
+      gap: 8px;
+    }
+
+    .section { padding: 38px 0; }
+
+    .section-header {
+      display: flex;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 16px;
+      margin-bottom: 20px;
+    }
+
+    .muted { color: var(--muted); }
+
+    .controls {
+      display: grid;
+      gap: 10px;
+      grid-template-columns: 1.4fr .8fr .8fr;
+      margin-bottom: 20px;
+    }
+
+    .controls input,
+    .controls select {
+      width: 100%;
+      border-radius: 11px;
+      border: 1px solid rgba(255,255,255,0.14);
+      background: var(--panel);
+      color: var(--text);
+      padding: 11px 12px;
+      outline: none;
+    }
+
+    .products-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 14px;
+    }
+
+    .card {
+      background: linear-gradient(160deg, rgba(255,255,255,0.02), rgba(255,255,255,0.01));
+      border: 1px solid rgba(255,255,255,0.12);
+      border-radius: 16px;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      min-height: 390px;
+    }
+
+    .card img {
+      width: 100%;
+      height: 215px;
+      object-fit: cover;
+    }
+
+    .card-content {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      padding: 14px;
+      flex: 1;
+    }
+
+    .price {
+      font-size: 1.12rem;
+      font-weight: 800;
+      color: var(--brand);
+    }
+
+    .chip {
+      display: inline-block;
+      font-size: .72rem;
+      color: #d7f4ff;
+      border: 1px solid rgba(110,242,255,.35);
+      border-radius: 999px;
+      padding: 4px 9px;
+    }
+
+    .layout-2 {
+      display: grid;
+      grid-template-columns: 1fr 360px;
+      gap: 18px;
+      align-items: start;
+    }
+
+    .panel {
+      background: var(--panel);
+      border: 1px solid rgba(255,255,255,0.12);
+      border-radius: 16px;
+      box-shadow: var(--shadow);
+      padding: 16px;
+    }
+
+    .cart-items {
+      display: grid;
+      gap: 12px;
+      max-height: 340px;
+      overflow: auto;
+      margin: 10px 0;
+    }
+
+    .cart-row {
+      display: grid;
+      grid-template-columns: 50px 1fr auto;
+      gap: 10px;
+      align-items: center;
+      background: var(--panel-2);
+      border-radius: 12px;
+      padding: 8px;
+      border: 1px solid rgba(255,255,255,0.08);
+    }
+
+    .cart-row img {
+      width: 50px;
+      height: 50px;
+      object-fit: cover;
+      border-radius: 8px;
+    }
+
+    .qty-box {
+      display: inline-flex;
+      align-items: center;
+      border: 1px solid rgba(255,255,255,.2);
+      border-radius: 10px;
+      overflow: hidden;
+      margin-top: 6px;
+    }
+
+    .qty-box button {
+      border: 0;
+      background: transparent;
+      color: var(--text);
+      padding: 4px 9px;
+      cursor: pointer;
+    }
+
+    .qty-box span { padding: 0 8px; }
+
+    .checkout {
+      display: grid;
+      gap: 10px;
+      margin-top: 18px;
+    }
+
+    .checkout input {
+      border: 1px solid rgba(255,255,255,0.14);
+      border-radius: 10px;
+      padding: 10px;
+      background: #0e1320;
+      color: var(--text);
+    }
+
+    .summary {
+      margin-top: 12px;
+      border-top: 1px dashed rgba(255,255,255,0.2);
+      padding-top: 10px;
+      display: grid;
+      gap: 8px;
+      font-size: .95rem;
+    }
+
+    .line {
+      display: flex;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .line.total {
+      font-size: 1.15rem;
+      font-weight: 800;
+    }
+
+    .status {
+      margin-top: 10px;
+      padding: 10px;
+      border-radius: 10px;
+      font-size: .93rem;
+      display: none;
+    }
+
+    .status.ok {
+      display: block;
+      background: rgba(62,225,141,.15);
+      border: 1px solid rgba(62,225,141,.45);
+      color: #acf7cf;
+    }
+
+    .status.error {
+      display: block;
+      background: rgba(255,106,122,.12);
+      border: 1px solid rgba(255,106,122,.45);
+      color: #ffc5cb;
+    }
+
+    footer {
+      text-align: center;
+      color: var(--muted);
+      font-size: .9rem;
+      padding: 28px 0 38px;
+    }
+
+    @media (max-width: 1020px) {
+      .products-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+      .layout-2 { grid-template-columns: 1fr; }
+    }
+
+    @media (max-width: 760px) {
+      .hero-grid { grid-template-columns: 1fr; }
+      .controls { grid-template-columns: 1fr; }
+      .products-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .top-nav { display: none; }
+    }
+
+    @media (max-width: 520px) {
+      .products-grid { grid-template-columns: 1fr; }
     }
   </style>
 </head>
 <body>
-  <div class="wrap">
-    <!-- HEADER -->
-    <header class="site" aria-label="Topo do site">
+  <header class="topbar">
+    <div class="container">
       <div class="brand">
-        <div class="logo" aria-hidden="true">VS</div>
-        <div>
-          <h1>Guia Passo a Passo — Visual Studio</h1>
-          <div class="meta">Instalação → Primeiro Projeto → Depuração — com imagens e checklist</div>
-        </div>
+        <div class="logo">VW</div>
+        <span>VORTEX WEAR</span>
       </div>
-
-      <div style="display:flex;gap:10px;align-items:center">
-        <button class="btn small" id="printBtn" title="Imprimir página">Imprimir</button>
-        <div style="text-align:right;color:var(--muted);font-size:13px">Progresso: <strong id="progressText">0 / 6</strong></div>
-      </div>
-    </header>
-
-    <!-- SIDEBAR / TOC -->
-    <aside class="toc" aria-label="Navegação">
-      <div class="search">
-        <input id="tocSearch" placeholder="Pesquisar tópico..." aria-label="Pesquisar tópico" />
-      </div>
-
-      <nav class="toc-list" role="navigation" aria-label="Tabela de conteúdo">
-        <button data-target="step-install" class="toc-link active">1. Instalar o Visual Studio</button>
-        <button data-target="step-workloads" class="toc-link">2. Escolher Workloads</button>
-        <button data-target="step-firstproject" class="toc-link">3. Criar Console C#</button>
-        <button data-target="step-run" class="toc-link">4. Executar & Depurar (F5)</button>
-        <button data-target="step-git" class="toc-link">5. Git integrado</button>
-        <button data-target="step-troubleshoot" class="toc-link">6. Erros comuns</button>
+      <nav class="top-nav">
+        <a href="#catalogo">Catálogo</a>
+        <a href="#carrinho">Carrinho</a>
+        <a href="#checkout">Checkout</a>
       </nav>
+      <button id="goToCart" class="btn btn-secondary">Carrinho (<span id="cartCount">0</span>)</button>
+    </div>
+  </header>
 
-      <div style="margin-top:12px;padding:12px;border-radius:10px;background:white;border:1px solid rgba(0,0,0,0.04)">
-        <div style="font-weight:700;margin-bottom:6px">Checklist</div>
-        <div class="checklist" id="checklist">
-          <!-- items populated by JS -->
-        </div>
-        <div class="progress" aria-hidden="true" title="Barra de progresso">
-          <i id="progressBar" style="width:0%"></i>
+  <section class="hero">
+    <div class="container hero-grid">
+      <div>
+        <span class="badge">Coleção performance 2026</span>
+        <h1>Loja de roupas com visual premium e experiência profissional.</h1>
+        <p>
+          Projeto completo de e-commerce em um único arquivo: catálogo filtrável, busca inteligente,
+          carrinho persistente, cálculo automático de frete e checkout funcional.
+        </p>
+        <div class="hero-actions">
+          <a class="btn btn-primary" href="#catalogo">Comprar agora</a>
+          <a class="btn btn-secondary" href="#checkout">Finalizar pedido</a>
         </div>
       </div>
-    </aside>
+      <article class="showcase" aria-label="Coleção em destaque">
+        <img src="https://images.unsplash.com/photo-1521572163474-6864f9cf17ab?auto=format&fit=crop&w=1200&q=80" alt="Modelo vestindo roupa esportiva" />
+        <div class="overlay">
+          <strong>Drop limitado · Vortex Elite</strong>
+          <span class="muted">Entrega expressa para todo Brasil</span>
+        </div>
+      </article>
+    </div>
+  </section>
 
-    <!-- MAIN CONTENT -->
-    <main class="content" id="mainContent">
-      <!-- STEP 1 -->
-      <section class="step" id="step-install" data-step="1" tabindex="-1" aria-labelledby="t-step-install">
-        <h2 id="t-step-install">1 — Baixar e instalar</h2>
-        <div class="meta">Passo a passo para obter o instalador e iniciar a instalação</div>
-        <p>1. Acesse o site oficial do Visual Studio (recomendado: <a href="https://visualstudio.microsoft.com/pt-br/" target="_blank" rel="noopener">visualstudio.microsoft.com</a>).</p>
-        <p>2. Baixe a edição <strong>Community</strong> (gratuita para uso individual/educacional).</p>
+  <main class="container section" id="catalogo">
+    <div class="section-header">
+      <div>
+        <h2 style="margin:0">Catálogo completo</h2>
+        <p class="muted" style="margin:6px 0 0">Inspirado em grandes marcas esportivas, com foco em design moderno e conversão.</p>
+      </div>
+      <div class="badge">12 produtos premium</div>
+    </div>
 
-        <img class="illustration" src="https://visualstudio.microsoft.com/wp-content/uploads/2021/10/VS2022Launch_Hero_1920x1080.png" alt="Visual Studio download screenshot">
+    <div class="controls">
+      <input id="searchInput" type="search" placeholder="Buscar por nome, categoria ou cor..." />
+      <select id="categoryFilter">
+        <option value="all">Todas as categorias</option>
+      </select>
+      <select id="sortFilter">
+        <option value="featured">Ordenar: Destaque</option>
+        <option value="low">Preço: menor para maior</option>
+        <option value="high">Preço: maior para menor</option>
+      </select>
+    </div>
 
-        <div class="details" aria-hidden="false">
-          <strong>Dica rápida:</strong> mantenha o instalador aberto — ele permite adicionar/remover <em>workloads</em> (cargas de trabalho) após a instalação.
+    <section class="layout-2">
+      <div>
+        <div id="productsGrid" class="products-grid"></div>
+      </div>
+
+      <aside id="carrinho" class="panel">
+        <h3 style="margin-top:0">Carrinho de compras</h3>
+        <p class="muted" style="margin-top:0">Seu carrinho fica salvo automaticamente no navegador.</p>
+
+        <div id="cartItems" class="cart-items"></div>
+
+        <div class="summary">
+          <div class="line"><span>Subtotal</span><strong id="subtotal">R$ 0,00</strong></div>
+          <div class="line"><span>Frete</span><strong id="shipping">R$ 0,00</strong></div>
+          <div class="line total"><span>Total</span><strong id="total">R$ 0,00</strong></div>
         </div>
 
-        <div class="actions">
-          <button class="btn" onclick="nextStep(1)">Marcar etapa como feita e Próximo</button>
-          <button class="btn ghost" onclick="toggleHint('hint-install')">Mostrar/Ocultar passos detalhados</button>
-        </div>
+        <button id="clearCart" class="btn btn-secondary" style="margin-top:12px;width:100%">Esvaziar carrinho</button>
+      </aside>
+    </section>
 
-        <div id="hint-install" class="details" style="display:none;margin-top:12px">
-          <ol>
-            <li>Execute o instalador baixado.</li>
-            <li>Escolha as cargas de trabalho (ver passo 2).</li>
-            <li>Clique em <em>Install</em> e aguarde — pode demorar dependendo do que foi selecionado.</li>
-            <li>Reinicie o computador se solicitado.</li>
-          </ol>
-        </div>
-      </section>
+    <section id="checkout" class="panel" style="margin-top:18px">
+      <h3 style="margin-top:0">Checkout rápido</h3>
+      <p class="muted">Simulação de compra funcional com validação de dados básicos.</p>
 
-      <!-- STEP 2 -->
-      <section class="step" id="step-workloads" data-step="2" tabindex="-1" aria-labelledby="t-step-workloads">
-        <h2 id="t-step-workloads">2 — Selecionar Workloads (cargas de trabalho)</h2>
-        <div class="meta">Escolha apenas o que for necessário para economizar espaço</div>
+      <form id="checkoutForm" class="checkout" novalidate>
+        <input name="name" placeholder="Nome completo" required />
+        <input name="email" type="email" placeholder="E-mail" required />
+        <input name="address" placeholder="Endereço de entrega" required />
+        <input name="zip" placeholder="CEP (somente números)" required minlength="8" maxlength="8" pattern="\\d{8}" />
+        <button class="btn btn-primary" type="submit">Confirmar pedido</button>
+      </form>
 
-        <p>Se seu foco é aprender C# e ASP.NET, selecione:</p>
-        <ul>
-          <li><strong>ASP.NET and web development</strong> — para sites e APIs.</li>
-          <li><strong>.NET desktop development</strong> — para aplicações WinForms/WPF.</li>
-          <li><strong>Desenvolvimento com C++</strong> se for usar APIs nativas ou jogos.</li>
-        </ul>
+      <div id="status" class="status" role="status" aria-live="polite"></div>
+    </section>
+  </main>
 
-        <img class="illustration" src="https://learn.microsoft.com/pt-br/visualstudio/get-started/media/vs-installer-workloads.png" alt="Workloads do instalador do Visual Studio">
-
-        <div class="details">
-          <strong>Por que selecionar com cuidado?</strong> Cada workload adiciona componentes grandes. Se quiser iniciar rápido, escolha apenas uma ou duas.
-        </div>
-
-        <div class="actions">
-          <button class="btn" onclick="nextStep(2)">Marcar como feita e Próximo</button>
-          <button class="btn ghost" onclick="toggleHint('hint-workloads')">Mostrar/Ocultar detalhes (SDKs/Componentes)</button>
-        </div>
-
-        <div id="hint-workloads" class="details" style="display:none">
-          <ul>
-            <li>Instale o SDK do .NET 6/7/8 conforme a versão do template que você pretende usar.</li>
-            <li>Para C++ ative MSVC + CMake se for usar bibliotecas nativas.</li>
-            <li>Workloads do Azure adicionam ferramentas de deploy e integração.</li>
-          </ul>
-        </div>
-      </section>
-
-      <!-- STEP 3 -->
-      <section class="step" id="step-firstproject" data-step="3" tabindex="-1" aria-labelledby="t-step-firstproject">
-        <h2 id="t-step-firstproject">3 — Criar seu primeiro projeto (Console C#)</h2>
-        <div class="meta">Vamos criar um aplicativo de console simples</div>
-
-        <ol>
-          <li>Abrir o Visual Studio → <strong>File &gt; New &gt; Project…</strong></li>
-          <li>Pesquisar por <em>Console App</em> → escolher template C# (.NET)</li>
-          <li>Nomear (por exemplo: <code>MeuPrimeiroApp</code>) → Create</li>
-        </ol>
-
-        <img class="illustration" src="https://learn.microsoft.com/pt-br/visualstudio/get-started/csharp/media/vs-getting-started-console.png" alt="Criar projeto console">
-
-        <div class="code" aria-label="Exemplo de código C#">
-          <button class="copy-btn" onclick="copyCode(this)" title="Copiar código">Copiar</button>
-          <pre><code>// Program.cs
-using System;
-
-class Program {
-  static void Main(string[] args) {
-    Console.WriteLine(\"Olá, Visual Studio!\");
-    Console.Write(\"Digite seu nome: \");
-    var nome = Console.ReadLine();
-    Console.WriteLine($\"Bem-vindo, {nome}!\");
-  }
-}</code></pre>
-        </div>
-
-        <div class="actions">
-          <button class="btn" onclick="nextStep(3)">Marcar como feita e Próximo</button>
-          <button class="btn ghost" onclick="scrollToTop()">Voltar ao topo</button>
-        </div>
-      </section>
-
-      <!-- STEP 4 -->
-      <section class="step" id="step-run" data-step="4" tabindex="-1" aria-labelledby="t-step-run">
-        <h2 id="t-step-run">4 — Executar e depurar</h2>
-        <div class="meta">Como iniciar o app, adicionar breakpoints e usar o Watch</div>
-
-        <p><strong>Atalhos:</strong> <kbd>F5</kbd> — Start com depuração. <kbd>Ctrl+F5</kbd> — Start sem depuração. <kbd>F9</kbd> — Toggle breakpoint.</p>
-
-        <img class="illustration" src="https://learn.microsoft.com/pt-br/visualstudio/debugger/media/debugger-breakpoints.png" alt="Breakpoints no Visual Studio">
-
-        <div class="details">
-          <strong>Passos para depurar:</strong>
-          <ol>
-            <li>Clique ao lado esquerdo do número da linha para adicionar um breakpoint.</li>
-            <li>Pressione <kbd>F5</kbd> para iniciar; o código vai pausar no breakpoint.</li>
-            <li>Use <kbd>F10</kbd> (Step Over) e <kbd>F11</kbd> (Step Into) para avançar na execução.</li>
-            <li>Abra as janelas <em>Locals</em>, <em>Watch</em> e <em>Call Stack</em> via Debug → Windows.</li>
-          </ol>
-        </div>
-
-        <div class="actions">
-          <button class="btn" onclick="nextStep(4)">Marcar como feita e Próximo</button>
-          <button class="btn ghost" onclick="toggleHint('hint-debug')">Mostrar/Ocultar dicas de depuração</button>
-        </div>
-
-        <div id="hint-debug" class="details" style="display:none">
-          <ul>
-            <li>Se o depurador não pausar, verifique se o código foi compilado (Build).</li>
-            <li>Para exceções não tratadas, no menu Exception Settings marque <em>Common Language Runtime Exceptions</em> para quebrar no lançamento.</li>
-          </ul>
-        </div>
-      </section>
-
-      <!-- STEP 5 -->
-      <section class="step" id="step-git" data-step="5" tabindex="-1" aria-labelledby="t-step-git">
-        <h2 id="t-step-git">5 — Usando Git integrado</h2>
-        <div class="meta">Clonar repositório, criar branch e enviar commit/push</div>
-
-        <p>O Visual Studio possui painel <strong>Git Changes</strong> integrado. Para clonar: <em>Git → Clone Repository</em>.</p>
-
-        <div class="code" aria-label="Exemplo git CLI">
-          <button class="copy-btn" onclick="copyCode(this)" title="Copiar comando">Copiar</button>
-          <pre><code># Exemplo usando Git CLI
-git clone https://github.com/usuario/repositorio.git
-cd repositorio
-git checkout -b feature/minha-feature
-# editar, depois:
-git add .
-git commit -m "feat: minha feature"
-git push -u origin feature/minha-feature</code></pre>
-        </div>
-
-        <div class="details">Você pode fazer commits direto no painel Git Changes e criar Pull Requests com a integração do GitHub.</div>
-
-        <div class="actions">
-          <button class="btn" onclick="nextStep(5)">Marcar como feita e Próximo</button>
-          <button class="btn ghost" onclick="toggleHint('hint-git')">Mostrar/Ocultar comandos úteis</button>
-        </div>
-
-        <div id="hint-git" class="details" style="display:none">
-          <ul>
-            <li>Se ocorrer conflito no push, faça pull antes e resolva conflitos no Solution Explorer.</li>
-            <li>Use .gitignore adequado para Visual Studio (VisualStudio, bin/, obj/).</li>
-          </ul>
-        </div>
-      </section>
-
-      <!-- STEP 6 -->
-      <section class="step" id="step-troubleshoot" data-step="6" tabindex="-1" aria-labelledby="t-step-troubleshoot">
-        <h2 id="t-step-troubleshoot">6 — Erros comuns & soluções rápidas</h2>
-        <div class="meta">Respostas para problemas frequentes</div>
-
-        <ul>
-          <li><strong>CS1002 (expected ;)</strong> — Verifique ponto e vírgula na linha anterior.</li>
-          <li><strong>Falha ao restaurar pacotes NuGet</strong> — Tools → NuGet Package Manager → Package Manager Console → <code>dotnet restore</code>.</li>
-          <li><strong>Erro de plataforma (x86/x64)</strong> — Ajuste em Project → Properties → Build → Platform target.</li>
-        </ul>
-
-        <div class="details">Se precisar, reinstale o SDK .NET correspondente à versão alvo do projeto.</div>
-
-        <div class="actions">
-          <button class="btn" onclick="nextStep(6)">Marcar como feita (Concluir)</button>
-          <button class="btn ghost" onclick="scrollToTop()">Voltar ao topo</button>
-        </div>
-      </section>
-
-      <footer style="margin-top:6px;padding:10px;color:var(--muted)">
-        <small>Feito para você praticar — as etapas são interativas e salvas no navegador.</small>
-      </footer>
-    </main>
-
-    <footer>© Guia Visual Studio — conteúdo educativo</footer>
-  </div>
+  <footer>
+    Projeto de loja premium pronto para estudos e personalização • VORTEX WEAR
+  </footer>
 
   <script>
-    // --- Dados iniciais de checklist (rótulos)
-    const steps = [
-      { id: 'step-install', label: 'Instalar o Visual Studio' },
-      { id: 'step-workloads', label: 'Selecionar Workloads' },
-      { id: 'step-firstproject', label: 'Criar Console C#' },
-      { id: 'step-run', label: 'Executar & Depurar' },
-      { id: 'step-git', label: 'Configurar Git' },
-      { id: 'step-troubleshoot', label: 'Resolver erros comuns' }
+    const products = [
+      { id: 1, name: 'Jaqueta Wind Pro', category: 'Jaquetas', color: 'Preto', price: 499.9, image: 'https://images.unsplash.com/photo-1551028719-00167b16eac5?auto=format&fit=crop&w=800&q=80' },
+      { id: 2, name: 'Camiseta Tech Dry', category: 'Camisetas', color: 'Branco', price: 179.9, image: 'https://images.unsplash.com/photo-1521572163474-6864f9cf17ab?auto=format&fit=crop&w=800&q=80' },
+      { id: 3, name: 'Calça Street Flex', category: 'Calças', color: 'Grafite', price: 329.9, image: 'https://images.unsplash.com/photo-1473966968600-fa801b869a1a?auto=format&fit=crop&w=800&q=80' },
+      { id: 4, name: 'Shorts Training Max', category: 'Shorts', color: 'Azul', price: 149.9, image: 'https://images.unsplash.com/photo-1518459031867-a89b944bffe4?auto=format&fit=crop&w=800&q=80' },
+      { id: 5, name: 'Moletom Urban Heat', category: 'Moletons', color: 'Cinza', price: 389.9, image: 'https://images.unsplash.com/photo-1611312449412-6cefac5dc3e4?auto=format&fit=crop&w=800&q=80' },
+      { id: 6, name: 'Top Motion Fit', category: 'Fitness', color: 'Roxo', price: 139.9, image: 'https://images.unsplash.com/photo-1503342394128-c104d54dba01?auto=format&fit=crop&w=800&q=80' },
+      { id: 7, name: 'Regata Energy Move', category: 'Fitness', color: 'Laranja', price: 119.9, image: 'https://images.unsplash.com/photo-1523381210434-271e8be1f52b?auto=format&fit=crop&w=800&q=80' },
+      { id: 8, name: 'Jaqueta Reflect Shield', category: 'Jaquetas', color: 'Verde', price: 549.9, image: 'https://images.unsplash.com/photo-1552374196-c4e7ffc6e126?auto=format&fit=crop&w=800&q=80' },
+      { id: 9, name: 'Calça Compression Core', category: 'Calças', color: 'Preto', price: 299.9, image: 'https://images.unsplash.com/photo-1556306535-0f09a537f0a3?auto=format&fit=crop&w=800&q=80' },
+      { id: 10, name: 'Camiseta Neo Sport', category: 'Camisetas', color: 'Vermelho', price: 159.9, image: 'https://images.unsplash.com/photo-1512436991641-6745cdb1723f?auto=format&fit=crop&w=800&q=80' },
+      { id: 11, name: 'Shorts Air Mesh', category: 'Shorts', color: 'Preto', price: 169.9, image: 'https://images.unsplash.com/photo-1594633312681-425c7b97ccd1?auto=format&fit=crop&w=800&q=80' },
+      { id: 12, name: 'Moletom Gravity', category: 'Moletons', color: 'Off-white', price: 429.9, image: 'https://images.unsplash.com/photo-1529139574466-a303027c1d8b?auto=format&fit=crop&w=800&q=80' }
     ];
 
-    // --- Estado salvo no localStorage
-    const STORAGE_KEY = 'vs-guide-progress-v1';
-    function loadProgress(){
-      try{
-        const raw = localStorage.getItem(STORAGE_KEY);
-        if(!raw) return { done: [] };
-        return JSON.parse(raw);
-      }catch(e){ return { done: [] } }
-    }
-    function saveProgress(state){
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
-      renderChecklist();
+    const state = {
+      search: '',
+      category: 'all',
+      sort: 'featured',
+      cart: JSON.parse(localStorage.getItem('vortex-cart') || '{}')
+    };
+
+    const elements = {
+      productsGrid: document.getElementById('productsGrid'),
+      cartItems: document.getElementById('cartItems'),
+      cartCount: document.getElementById('cartCount'),
+      subtotal: document.getElementById('subtotal'),
+      shipping: document.getElementById('shipping'),
+      total: document.getElementById('total'),
+      categoryFilter: document.getElementById('categoryFilter'),
+      sortFilter: document.getElementById('sortFilter'),
+      searchInput: document.getElementById('searchInput'),
+      checkoutForm: document.getElementById('checkoutForm'),
+      status: document.getElementById('status')
+    };
+
+    const brl = value => value.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
+
+    function initCategories() {
+      [...new Set(products.map(p => p.category))]
+        .sort((a, b) => a.localeCompare(b))
+        .forEach(category => {
+          const option = document.createElement('option');
+          option.value = category;
+          option.textContent = category;
+          elements.categoryFilter.append(option);
+        });
     }
 
-    // Inicializar checklist UI
-    function renderChecklist(){
-      const container = document.getElementById('checklist');
-      const state = loadProgress();
-      container.innerHTML = '';
-      let doneCount = 0;
-      steps.forEach((s, idx) => {
-        const div = document.createElement('div');
-        const done = state.done && state.done.includes(s.id);
-        if(done) doneCount++;
-        div.className = 'check-item' + (done ? ' done' : '');
-        div.innerHTML = `<input type="checkbox" ${done ? 'checked' : ''} aria-label="Completar ${s.label}" /> <div style="font-size:13px">${s.label}</div>`;
-        div.querySelector('input').addEventListener('change', () => {
-          toggleDone(s.id);
-        });
-        div.addEventListener('click', (e) => {
-          if(e.target.tagName !== 'INPUT') {
-            // abrir seção correspondente
-            document.getElementById(s.id).scrollIntoView({behavior:'smooth', block:'center'});
-          }
-        });
-        container.appendChild(div);
+    function getFilteredProducts() {
+      const term = state.search.trim().toLowerCase();
+      let list = products.filter(product => {
+        const matchCategory = state.category === 'all' || product.category === state.category;
+        const matchSearch = !term || [product.name, product.category, product.color].join(' ').toLowerCase().includes(term);
+        return matchCategory && matchSearch;
       });
 
-      // Atualiza barra de progresso
-      const percent = Math.round((doneCount / steps.length) * 100);
-      document.getElementById('progressBar').style.width = percent + '%';
-      document.getElementById('progressText').textContent = doneCount + ' / ' + steps.length;
+      if (state.sort === 'low') list = list.sort((a, b) => a.price - b.price);
+      if (state.sort === 'high') list = list.sort((a, b) => b.price - a.price);
+
+      return list;
     }
 
-    function toggleDone(stepId){
-      const state = loadProgress();
-      state.done = state.done || [];
-      const i = state.done.indexOf(stepId);
-      if(i >= 0) state.done.splice(i,1);
-      else state.done.push(stepId);
-      saveProgress(state);
+    function addToCart(id) {
+      state.cart[id] = (state.cart[id] || 0) + 1;
+      persistCart();
+      renderCart();
     }
 
-    // nextStep marks current step done and scrolls to next
-    function nextStep(currentIndex){
-      const idx = currentIndex - 1;
-      if(idx < 0 || idx >= steps.length) return;
-      const currentId = steps[idx].id;
-      // marcar como feito
-      const state = loadProgress();
-      state.done = state.done || [];
-      if(!state.done.includes(currentId)) state.done.push(currentId);
-      saveProgress(state);
+    function updateQty(id, delta) {
+      state.cart[id] = (state.cart[id] || 0) + delta;
+      if (state.cart[id] <= 0) delete state.cart[id];
+      persistCart();
+      renderCart();
+    }
 
-      // scroll next
-      const next = steps[idx+1];
-      if(next){
-        document.getElementById(next.id).scrollIntoView({behavior:'smooth', block:'center'});
-        setActiveTOC(next.id);
-      } else {
-        // fim do fluxo
-        alert('Parabéns — você concluiu as etapas principais!');
+    function persistCart() {
+      localStorage.setItem('vortex-cart', JSON.stringify(state.cart));
+    }
+
+    function renderProducts() {
+      const list = getFilteredProducts();
+
+      if (!list.length) {
+        elements.productsGrid.innerHTML = '<div class="panel" style="grid-column:1/-1"><strong>Nenhum produto encontrado.</strong><p class="muted">Tente ajustar busca ou filtros.</p></div>';
+        return;
       }
+
+      elements.productsGrid.innerHTML = list.map(product => `
+        <article class="card">
+          <img src="${product.image}" alt="${product.name}" />
+          <div class="card-content">
+            <span class="chip">${product.category}</span>
+            <strong>${product.name}</strong>
+            <span class="muted">Cor: ${product.color}</span>
+            <span class="price">${brl(product.price)}</span>
+            <button class="btn btn-primary" data-add="${product.id}">Adicionar ao carrinho</button>
+          </div>
+        </article>
+      `).join('');
     }
 
-    // Copy code helper
-    function copyCode(button){
-      // find nearest pre > code
-      const container = button.parentElement;
-      const codeEl = container.querySelector('pre code');
-      if(!codeEl) return;
-      const text = codeEl.innerText;
-      navigator.clipboard && navigator.clipboard.writeText(text).then(() => {
-        button.textContent = 'Copiado ✓';
-        setTimeout(()=> button.textContent = 'Copiar', 1400);
-      }).catch(()=> {
-        // fallback
-        const ta = document.createElement('textarea');
-        ta.value = text; document.body.appendChild(ta); ta.select();
-        try{ document.execCommand('copy'); button.textContent = 'Copiado ✓'; setTimeout(()=> button.textContent = 'Copiar',1400);}catch(e){alert('Não foi possível copiar');}
-        ta.remove();
+    function renderCart() {
+      const rows = Object.entries(state.cart).map(([id, qty]) => {
+        const product = products.find(p => p.id === Number(id));
+        return product ? { ...product, qty } : null;
+      }).filter(Boolean);
+
+      const subtotalValue = rows.reduce((acc, item) => acc + item.price * item.qty, 0);
+      const shippingValue = subtotalValue > 0 ? (subtotalValue >= 700 ? 0 : 29.9) : 0;
+      const totalValue = subtotalValue + shippingValue;
+
+      elements.cartCount.textContent = rows.reduce((acc, item) => acc + item.qty, 0);
+      elements.subtotal.textContent = brl(subtotalValue);
+      elements.shipping.textContent = shippingValue === 0 && subtotalValue > 0 ? 'Grátis' : brl(shippingValue);
+      elements.total.textContent = brl(totalValue);
+
+      if (!rows.length) {
+        elements.cartItems.innerHTML = '<p class="muted">Carrinho vazio. Adicione itens para começar.</p>';
+        return;
+      }
+
+      elements.cartItems.innerHTML = rows.map(item => `
+        <div class="cart-row">
+          <img src="${item.image}" alt="${item.name}" />
+          <div>
+            <strong>${item.name}</strong>
+            <div class="muted">${brl(item.price)}</div>
+            <div class="qty-box">
+              <button data-qty="${item.id}" data-delta="-1">−</button>
+              <span>${item.qty}</span>
+              <button data-qty="${item.id}" data-delta="1">+</button>
+            </div>
+          </div>
+          <strong>${brl(item.qty * item.price)}</strong>
+        </div>
+      `).join('');
+    }
+
+    function validateCheckout(formData) {
+      if (!Object.keys(state.cart).length) return 'Seu carrinho está vazio.';
+      if (!formData.get('name')?.trim()) return 'Informe seu nome completo.';
+      if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(formData.get('email') || '')) return 'E-mail inválido.';
+      if (!formData.get('address')?.trim()) return 'Informe o endereço de entrega.';
+      if (!/^\d{8}$/.test(formData.get('zip') || '')) return 'CEP deve conter 8 dígitos numéricos.';
+      return null;
+    }
+
+    function showStatus(message, ok = false) {
+      elements.status.className = `status ${ok ? 'ok' : 'error'}`;
+      elements.status.textContent = message;
+    }
+
+    function bindEvents() {
+      elements.searchInput.addEventListener('input', e => {
+        state.search = e.target.value;
+        renderProducts();
       });
-    }
 
-    // Toggle hint visibility
-    function toggleHint(id){
-      const el = document.getElementById(id);
-      if(!el) return;
-      el.style.display = (el.style.display === 'none' || el.style.display === '') ? 'block' : 'none';
-      el.scrollIntoView({behavior:'smooth', block:'center'});
-    }
-
-    // TOC interactions
-    document.querySelectorAll('.toc-link').forEach(btn=>{
-      btn.addEventListener('click', ()=>{
-        const target = btn.getAttribute('data-target');
-        document.getElementById(target).scrollIntoView({behavior:'smooth', block:'center'});
-        setActiveTOC(target);
+      elements.categoryFilter.addEventListener('change', e => {
+        state.category = e.target.value;
+        renderProducts();
       });
-    });
 
-    function setActiveTOC(id){
-      document.querySelectorAll('.toc-link').forEach(b => b.classList.toggle('active', b.getAttribute('data-target') === id));
-    }
+      elements.sortFilter.addEventListener('change', e => {
+        state.sort = e.target.value;
+        renderProducts();
+      });
 
-    // Scroll spy: highlight TOC based on viewport
-    const observer = new IntersectionObserver((entries)=>{
-      entries.forEach(entry => {
-        if(entry.isIntersecting){
-          setActiveTOC(entry.target.id);
+      document.addEventListener('click', e => {
+        const addBtn = e.target.closest('[data-add]');
+        if (addBtn) addToCart(Number(addBtn.dataset.add));
+
+        const qtyBtn = e.target.closest('[data-qty]');
+        if (qtyBtn) updateQty(Number(qtyBtn.dataset.qty), Number(qtyBtn.dataset.delta));
+      });
+
+      document.getElementById('clearCart').addEventListener('click', () => {
+        state.cart = {};
+        persistCart();
+        renderCart();
+      });
+
+      document.getElementById('goToCart').addEventListener('click', () => {
+        document.getElementById('carrinho').scrollIntoView({ behavior: 'smooth' });
+      });
+
+      elements.checkoutForm.addEventListener('submit', e => {
+        e.preventDefault();
+        const data = new FormData(elements.checkoutForm);
+        const error = validateCheckout(data);
+
+        if (error) {
+          showStatus(error);
+          return;
         }
+
+        showStatus(`Pedido confirmado para ${data.get('name')}! Você receberá atualizações no e-mail ${data.get('email')}.`, true);
+        state.cart = {};
+        persistCart();
+        renderCart();
+        elements.checkoutForm.reset();
       });
-    }, {root: document.getElementById('mainContent'), threshold:0.45});
+    }
 
-    document.querySelectorAll('section.step').forEach(s => observer.observe(s));
-
-    // Search in TOC
-    document.getElementById('tocSearch').addEventListener('input', (e)=>{
-      const q = e.target.value.trim().toLowerCase();
-      document.querySelectorAll('.toc-link').forEach(btn=>{
-        const text = btn.textContent.trim().toLowerCase();
-        btn.style.display = text.includes(q) ? '' : 'none';
-      });
-    });
-
-    // Print
-    document.getElementById('printBtn').addEventListener('click', ()=> window.print());
-
-    // Scroll to top helper
-    function scrollToTop(){ window.scrollTo({top:0,behavior:'smooth'}); }
-
-    // Expose some functions to global (used by inline onclick)
-    window.copyCode = copyCode;
-    window.nextStep = nextStep;
-    window.toggleHint = toggleHint;
-    window.scrollToTop = scrollToTop;
-
-    // Initialize on load
-    (function init(){
-      if(!localStorage.getItem(STORAGE_KEY)) saveProgress({done:[]});
-      renderChecklist();
-      // ensure first step active
-      setTimeout(()=> setActiveTOC('step-install'), 300);
-    })();
+    initCategories();
+    bindEvents();
+    renderProducts();
+    renderCart();
   </script>
 </body>
 </html>
